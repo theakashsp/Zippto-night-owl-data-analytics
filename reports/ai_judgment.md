@@ -24,7 +24,13 @@ No number from any AI draft or example was trusted directly. Every metric was ve
 2. **DuckDB `DECIMAL` vs Python `float` comparison failure in validation (`src/data_validation.py`).**  
    After running `01_data_cleaning.sql`, `SUM(2300.0)` in DuckDB 2.0 returned `decimal.Decimal`, causing `abs(spine_cost - alloc_cost)` to crash with `TypeError: unsupported operand type(s) for -: 'decimal.Decimal' and 'float'`.  
    *Fix:* Explicitly cast SQL monetary reconciliation values with `float(...)` in both `src/data_validation.py` and `tests/test_business_metrics.py`, then re-ran the full pipeline and pytest suite.
-3. **Avoiding two subtle analytical traps identified during raw-data profiling.**  
+3. **Streamlit auto-discovered `dashboard/pages/` duplicate menu.**  
+   During the v2.0 UI redesign, Streamlit automatically scanned `dashboard/pages/*.py` and rendered an unstyled duplicate menu whose links executed view modules directly as blank pages.  
+   *Fix:* Renamed `dashboard/pages/` → `dashboard/views/`, added `.streamlit/config.toml` with `showSidebarNavigation = false`, and added a `[data-testid="stSidebarNav"]` CSS safeguard in `dashboard/theme.py`.
+4. **Silent fallback in initial Ask the Data prototype.**  
+   The first version of `bonus_insights.py` routed unrecognized or destructive text (e.g., `"What is the weather in Tokyo?"` or `"DROP TABLE orders_clean"`) silently to the worst-city query with a success banner.  
+   *Fix:* Centralized 15 validated read-only SQL templates in `src/bonus_analysis.py` with `validate_readonly_sql()`, explicit `unsupported` / `blocked` responses, and unit tests in `tests/test_ask_the_data.py`.
+5. **Avoiding two subtle analytical traps identified during raw-data profiling.**  
    - *Exact full-row dedup trap:* Naive full-row deduplication would have missed **2,569 of 3,702 duplicate `order_id`s** because `source_system` and `city` spellings differed across duplicate pairs. We switched to `ROW_NUMBER() OVER (PARTITION BY order_id ...)` after parsing IST timestamps.
    - *Refund timestamp trap:* Every `-R` refund row is stamped **exactly +360 minutes (+6 hours)** after its parent order, pushing night refunds into daytime hours (and pushing 36 rows onto `2026-11-23`). We linked refunds to parent `order_id` before night/day classification and date windowing.
 

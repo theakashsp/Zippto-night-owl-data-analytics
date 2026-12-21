@@ -4,7 +4,7 @@
 ![DuckDB](https://img.shields.io/badge/DuckDB-SQL%20Analytics-FFF000?logo=duckdb&logoColor=black)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Charts-3F4F75?logo=plotly&logoColor=white)
-![Pytest](https://img.shields.io/badge/Pytest-11%20Passed-16A34A?logo=pytest&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-18%20Passed-16A34A?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/github/license/theakashsp/Zippto-night-owl-data-analytics)
 
 > **India AI Open — Round 2 | Data Analyst (Gen AI) Submission**  
@@ -181,7 +181,9 @@ zippto-night-owl-data-analytics/
 │   ├── business_analysis_report.md
 │   ├── experiment_report.md
 │   ├── ai_judgment.md
-│   └── cfo_memo.md
+│   ├── cfo_memo.md
+│   ├── cfo_memo.pdf             # Polished ONE-PAGE executive CFO memo
+│   └── walkthrough_guide.md     # 20-minute AI walkthrough & Q&A prep
 ├── tests/
 │   ├── test_data_cleaning.py
 │   ├── test_business_metrics.py
@@ -237,19 +239,21 @@ Full answer table with SQL mappings: [reports/business_analysis_report.md](repor
 - **Fixed store-night spine:** `CROSS JOIN` of all 16 night-enabled stores × 56 post-launch nights = **896 store-nights** (**₹20,60,800** total; 0 zero-order store-nights in this period, but spine guarantees zero-order nights are always charged).
 - **Statistical inference:** Customer is the randomization unit throughout — two-proportion z-test (conversion), Welch t-test + customer bootstrap (orders/user, CM/user), customer-cluster ratio bootstrap (AOV, CM/order), and OLS linear decay regression across Weeks 9–16.
 
-Reports: [reports/experiment_report.md](reports/experiment_report.md) | [reports/cfo_memo.md](reports/cfo_memo.md) | [reports/ai_judgment.md](reports/ai_judgment.md).
+Reports & Guides: [reports/experiment_report.md](reports/experiment_report.md) | [reports/cfo_memo.md](reports/cfo_memo.md) | [reports/cfo_memo.pdf](reports/cfo_memo.pdf) | [reports/ai_judgment.md](reports/ai_judgment.md) | [reports/walkthrough_guide.md](reports/walkthrough_guide.md).
 
 ---
 
-## 10. Dashboard Features
+## 10. Dashboard Features (`v2.0`)
 
-Five interactive pages powered by Streamlit + Plotly with **global sidebar filters** (Since-Launch toggle, City, Week Range, Night/Day Period, Hour Range, Experiment Group):
+Seven interactive pages styled with a centralized SaaS BI design system (`dashboard/theme.py`, dark-navy sidebar `#0F172A`, **global sidebar filters + Reset Filters**):
 
-1. **Executive Overview** — KPI strip, strategic verdict banner, daily order & GMV trends, Night vs Day CM & revenue-vs-cost breakdown, refund sensitivity expander.
-2. **Night vs Day Analysis** — Period comparison table, hourly CM/volume/GMV/SLA charts, store-night utilization histogram.
-3. **City Performance** — City Net GMV ranking, night CM bar chart, Night vs Day grouped comparison, weekly city trends.
-4. **Experiment Analysis** — Treatment vs control KPIs, full-cohort hypothesis tests & 95% CIs, dynamic city/week lift curves, SRM balance table.
-5. **Bonus & Ask the Data** — Daytime spillover check, 4-week OLS demand forecast with 95% prediction interval, safe read-only natural-language SQL Q&A.
+1. **Executive Overview (*Night Owl Intelligence*)** — 9 KPI cards, dynamic strategic verdict, daily/weekly trends, margin & cost breakdown, automated 5-category **Executive Insight Engine**, refund sensitivity expander.
+2. **Night vs Day Analysis** — comparison cards, 9-band quick hour-band selector, Day × Hour order heatmap, hourly CM/GMV/SLA charts, refund comparison, store-night utilization.
+3. **City Performance** — 4 city cards, explicit distinction between **worst CM/order (Hyderabad −₹54.67)** and **largest total loss (Gurugram −₹2,80,221.90)**, **City × Night Hour (00:00–03:00) CM Heatmap**, City Performance Matrix, weekly city trends.
+4. **Experiment Analysis (*Free Delivery Experiment*)** — treatment vs control cards, explicit significance badges, 95% CI forest plot, weekly novelty decay curve, SRM balance checks.
+5. **Bonus Intelligence** — interactive CFO **Night Operations Simulator**, 4-week OLS demand forecast (95% PI), Daytime Spillover (DiD), and downloadable **CSV + Executive Summary PDF** reports.
+6. **Ask the Data** — chat-style interface backed strictly by **15 validated, single-statement read-only SQL templates**, category filters, SQL viewer, dynamic business interpretation, per-result CSV download, and explicit `unsupported` / `blocked` handling.
+7. **Methodology & Data Quality (*Trust Center*)** — explicit DQ score formula (`100 × 14/14 = 100.0%`), cleaning funnel, 14 automated assertions, full audit table, Q1–Q12 exports, and cost-sheet definitions.
 
 ---
 
