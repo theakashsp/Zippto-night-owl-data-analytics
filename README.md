@@ -158,14 +158,24 @@ zippto-night-owl-data-analytics/
 │   ├── 03_unit_economics.sql
 │   └── 04_experiment_analysis.sql
 ├── dashboard/
-│   ├── app.py                   # Streamlit entry point
-│   ├── components.py            # Theme CSS, KPI cards, global filters
-│   └── pages/
+│   ├── app.py                   # Streamlit entry point (7-page SaaS BI app)
+│   ├── theme.py                 # Centralized design system & Plotly theme
+│   ├── navigation.py            # Dark-navy sidebar branding & navigation
+│   ├── components.py            # KPI cards, badges, filters & loaders
+│   ├── features/
+│   │   ├── night_simulator.py   # CFO Night Operations Simulator
+│   │   ├── profitability_heatmap.py # City x Hour CM heatmap
+│   │   ├── insight_engine.py    # 5-category automated insight engine
+│   │   ├── data_quality_center.py # Trust center & cleaning funnel
+│   │   └── report_exports.py    # CSV & Executive Summary PDF exports
+│   └── views/
 │       ├── executive_overview.py
 │       ├── night_day_analysis.py
 │       ├── city_performance.py
 │       ├── experiment_analysis.py
-│       └── bonus_insights.py
+│       ├── bonus_intelligence.py
+│       ├── ask_the_data.py
+│       └── methodology_quality.py
 ├── reports/
 │   ├── data_quality_report.md
 │   ├── business_analysis_report.md

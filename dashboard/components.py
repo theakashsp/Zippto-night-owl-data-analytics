@@ -1,111 +1,66 @@
-"""Shared UI components, styling, data loaders, and global filter bar for Streamlit."""
+"""Reusable SaaS UI components, cached data loaders, and global filter engine."""
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 import duckdb
 import pandas as pd
 import streamlit as st
 
-from src.config import (
-    CANONICAL_CITIES,
-    COLORS,
-    DUCKDB_PATH,
-    PROCESSED_DATA_DIR,
-    SUMMARY_METRICS_JSON,
-)
+from dashboard.theme import PALETTE
+from src.config import CANONICAL_CITIES, PROCESSED_DATA_DIR, SUMMARY_METRICS_JSON
+
+# Canonical hour bands used across Global Filters & Night vs Day Analysis
+HOUR_BANDS: Dict[str, Tuple[int, int]] = {
+    "00:00–01:00": (0, 0),
+    "01:00–02:00": (1, 1),
+    "02:00–03:00": (2, 2),
+    "03:00–04:00": (3, 3),
+    "04:00–08:00": (4, 7),
+    "08:00–12:00": (8, 11),
+    "12:00–16:00": (12, 15),
+    "16:00–20:00": (16, 19),
+    "20:00–24:00": (20, 23),
+}
 
 
-def inject_custom_css() -> None:
-    """Apply clean corporate white/navy/blue analytics dashboard styling."""
+def page_header(title: str, subtitle: str, badge_text: str = "") -> None:
+    """Render a consistent enterprise SaaS page header with optional period pill."""
+    badge_html = f'<div class="period-badge">{badge_text}</div>' if badge_text else ""
     st.markdown(
         f"""
-        <style>
-        .stApp {{
-            background-color: {COLORS['bg']};
-            color: {COLORS['navy']};
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-        }}
-        h1, h2, h3 {{
-            color: {COLORS['navy']} !important;
-            font-weight: 700 !important;
-            letter-spacing: -0.02em;
-        }}
-        [data-testid="stSidebar"] {{
-            background-color: #FFFFFF;
-            border-right: 1px solid {COLORS['border']};
-        }}
-        .kpi-card {{
-            background: {COLORS['card']};
-            border: 1px solid {COLORS['border']};
-            border-radius: 12px;
-            padding: 16px 18px;
-            box-shadow: 0 1px 3px rgba(15, 30, 54, 0.05);
-            margin-bottom: 10px;
-        }}
-        .kpi-label {{
-            font-size: 0.78rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: {COLORS['slate']};
-            margin-bottom: 6px;
-        }}
-        .kpi-value {{
-            font-size: 1.55rem;
-            font-weight: 700;
-            color: {COLORS['navy']};
-            line-height: 1.15;
-        }}
-        .kpi-sub {{
-            font-size: 0.78rem;
-            margin-top: 6px;
-            color: {COLORS['slate']};
-        }}
-        .kpi-pos {{ color: {COLORS['green']} !important; }}
-        .kpi-neg {{ color: {COLORS['red']} !important; }}
-        .callout-box {{
-            background: #FFFFFF;
-            border-left: 4px solid {COLORS['blue']};
-            border-top: 1px solid {COLORS['border']};
-            border-right: 1px solid {COLORS['border']};
-            border-bottom: 1px solid {COLORS['border']};
-            border-radius: 8px;
-            padding: 14px 18px;
-            margin: 12px 0;
-        }}
-        .callout-red {{
-            border-left-color: {COLORS['red']};
-            background: #FEF2F2;
-        }}
-        .callout-green {{
-            border-left-color: {COLORS['green']};
-            background: #F0FDF4;
-        }}
-        .section-caption {{
-            color: {COLORS['slate']};
-            font-size: 0.88rem;
-            margin-top: -8px;
-            margin-bottom: 12px;
-        }}
-        </style>
+        <div class="page-hdr">
+            <div>
+                <h1 class="page-hdr-title">{title}</h1>
+                <p class="page-hdr-sub">{subtitle}</p>
+            </div>
+            {badge_html}
+        </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def kpi_card(label: str, value: str, sub: str = "", tone: str = "neutral") -> None:
-    """Render a styled corporate KPI card."""
-    cls = "kpi-pos" if tone == "pos" else ("kpi-neg" if tone == "neg" else "")
-    sub_html = f'<div class="kpi-sub {cls}">{sub}</div>' if sub else ""
+def kpi_card(
+    label: str,
+    value: str,
+    sub: str = "",
+    tone: str = "neutral",
+    icon: str = "•",
+) -> None:
+    """Render a modern SaaS KPI card with icon, metric value, subtext, and tone."""
+    tone_cls = tone if tone in ("pos", "neg", "warn", "sec") else ""
+    sub_html = f'<div class="z-kpi-sub">{sub}</div>' if sub else ""
     st.markdown(
         f"""
-        <div class="kpi-card">
-            <div class="kpi-label">{label}</div>
-            <div class="kpi-value {cls}">{value}</div>
+        <div class="z-kpi">
+            <div class="z-kpi-top">
+                <div class="z-kpi-title">{label}</div>
+                <div class="z-kpi-icon {tone_cls}">{icon}</div>
+            </div>
+            <div class="z-kpi-val {tone_cls}">{value}</div>
             {sub_html}
         </div>
         """,
@@ -113,10 +68,21 @@ def kpi_card(label: str, value: str, sub: str = "", tone: str = "neutral") -> No
     )
 
 
+def badge_html(text: str, tone: str = "neutral") -> str:
+    """Return inline HTML badge pill."""
+    return f'<span class="z-badge {tone}">{text}</span>'
+
+
+def callout(body_html: str, tone: str = "info") -> None:
+    """Render a clean left-accent insight/status banner."""
+    cls = tone if tone in ("pos", "neg", "warn", "sec") else ""
+    st.markdown(f'<div class="z-callout {cls}">{body_html}</div>', unsafe_allow_html=True)
+
+
 def fmt_inr(val: float, decimals: int = 0) -> str:
-    """Format Indian Rupee amounts cleanly."""
-    sign = "-" if val < 0 else ""
-    abs_v = abs(val)
+    """Format Indian Rupee amounts cleanly (Cr / L / exact)."""
+    sign = "−" if val < 0 else ""
+    abs_v = abs(float(val))
     if abs_v >= 1e7:
         return f"{sign}₹{abs_v / 1e7:.2f} Cr"
     if abs_v >= 1e5:
@@ -124,9 +90,25 @@ def fmt_inr(val: float, decimals: int = 0) -> str:
     return f"{sign}₹{abs_v:,.{decimals}f}"
 
 
+def fmt_inr_exact(val: float, decimals: int = 2) -> str:
+    """Format exact INR with proper minus sign."""
+    sign = "−" if val < 0 else ""
+    return f"{sign}₹{abs(float(val)):,.{decimals}f}"
+
+
+def hours_from_bands(selected_bands: List[str]) -> List[int]:
+    """Expand list of hour-band labels into sorted integer hours (0..23)."""
+    hrs: set[int] = set()
+    for b in selected_bands:
+        if b in HOUR_BANDS:
+            lo, hi = HOUR_BANDS[b]
+            hrs.update(range(lo, hi + 1))
+    return sorted(hrs)
+
+
 @st.cache_data(show_spinner=False)
 def load_dashboard_data() -> Dict[str, pd.DataFrame]:
-    """Load compact aggregate parquet/CSV cubes (works identically on Streamlit Cloud)."""
+    """Load compact anonymized aggregate parquet/CSV cubes (Streamlit Cloud safe)."""
     cube_path = PROCESSED_DATA_DIR / "agg_orders_cube.parquet"
     if not cube_path.exists():
         raise FileNotFoundError(
@@ -157,78 +139,146 @@ def load_summary_json() -> dict:
     return json.loads(SUMMARY_METRICS_JSON.read_text(encoding="utf-8"))
 
 
-def render_global_filters(cube: pd.DataFrame) -> Tuple[pd.DataFrame, dict]:
-    """Render sidebar global filters and return (filtered_df, filter_state)."""
-    st.sidebar.markdown("### Global Filters")
-    st.sidebar.caption("Filters dynamically update KPIs and charts across pages.")
+def _init_filter_defaults(cube: pd.DataFrame) -> None:
+    min_dt = cube["order_date_ist"].min().date()
+    max_dt = cube["order_date_ist"].max().date()
+    launch_dt = pd.Timestamp("2026-09-28").date()
+    defaults = {
+        "flt_post_launch": True,
+        "flt_date_range": (launch_dt, max_dt),
+        "flt_cities": list(CANONICAL_CITIES),
+        "flt_periods": ["Night", "Day"],
+        "flt_bands": list(HOUR_BANDS.keys()),
+        "flt_exp_groups": ["free_delivery", "control"],
+        "_min_dt": min_dt,
+        "_max_dt": max_dt,
+        "_launch_dt": launch_dt,
+    }
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
+
+
+def reset_global_filters() -> None:
+    """Reset all global sidebar filters to clean post-launch defaults."""
+    default_dates = (st.session_state["_launch_dt"], st.session_state["_max_dt"])
+    st.session_state["flt_post_launch"] = True
+    st.session_state["flt_date_range"] = default_dates
+    st.session_state["flt_date_input"] = default_dates
+    st.session_state["flt_cities"] = list(CANONICAL_CITIES)
+    st.session_state["flt_periods"] = ["Night", "Day"]
+    st.session_state["flt_bands"] = list(HOUR_BANDS.keys())
+    st.session_state["flt_exp_groups"] = ["free_delivery", "control"]
+
+
+def render_global_filters(
+    cube: pd.DataFrame,
+    show_period: bool = True,
+    show_hour_bands: bool = True,
+    show_exp_group: bool = True,
+    show_cities: bool = True,
+) -> Tuple[pd.DataFrame, dict]:
+    """Render context-aware sidebar filters with Reset Filters button."""
+    _init_filter_defaults(cube)
+    min_dt = st.session_state["_min_dt"]
+    max_dt = st.session_state["_max_dt"]
+    launch_dt = st.session_state["_launch_dt"]
+
+    st.sidebar.markdown('<div class="sb-section-label">Global Filters</div>', unsafe_allow_html=True)
 
     post_launch_only = st.sidebar.toggle(
-        "Since Launch only (Weeks 9–16)",
-        value=True,
-        help="Night delivery launched 28 Sep 2026 (Week 9). Toggle off to view all 16 weeks.",
+        "Since Launch (Sep 28+)",
+        key="flt_post_launch",
+        help="Night Owl launched on 28 Sep 2026 (Week 9).",
     )
 
-    cities = st.sidebar.multiselect(
-        "City",
-        options=list(CANONICAL_CITIES),
-        default=list(CANONICAL_CITIES),
+    eff_min = launch_dt if post_launch_only else min_dt
+    cur_start, cur_end = st.session_state["flt_date_range"]
+    if cur_start < eff_min:
+        st.session_state["flt_date_range"] = (eff_min, max(cur_end, eff_min))
+
+    picked_dates = st.sidebar.date_input(
+        "Date Range (IST)",
+        value=st.session_state["flt_date_range"],
+        min_value=eff_min,
+        max_value=max_dt,
+        key="flt_date_input",
+    )
+    if isinstance(picked_dates, (list, tuple)) and len(picked_dates) == 2:
+        start_dt, end_dt = picked_dates
+        st.session_state["flt_date_range"] = (start_dt, end_dt)
+    else:
+        start_dt, end_dt = st.session_state["flt_date_range"]
+
+    cities = (
+        st.sidebar.multiselect("City", options=list(CANONICAL_CITIES), key="flt_cities")
+        if show_cities
+        else list(CANONICAL_CITIES)
     )
 
-    min_wk = 9 if post_launch_only else int(cube["week_num"].min())
-    max_wk = int(cube["week_num"].max())
-    week_range = st.sidebar.slider(
-        "Week Range",
-        min_value=min_wk,
-        max_value=max_wk,
-        value=(min_wk, max_wk),
+    periods = (
+        st.sidebar.multiselect("Period", options=["Night", "Day"], key="flt_periods")
+        if show_period
+        else ["Night", "Day"]
     )
 
-    period_choice = st.sidebar.multiselect(
-        "Period (Night / Day)",
-        options=["Night", "Day"],
-        default=["Night", "Day"],
+    selected_bands = (
+        st.sidebar.multiselect("Hour Band (IST)", options=list(HOUR_BANDS.keys()), key="flt_bands")
+        if show_hour_bands
+        else list(HOUR_BANDS.keys())
+    )
+    allowed_hours = hours_from_bands(selected_bands) if selected_bands else []
+
+    exp_groups = (
+        st.sidebar.multiselect("Experiment Group", options=["free_delivery", "control"], key="flt_exp_groups")
+        if show_exp_group
+        else ["free_delivery", "control"]
     )
 
-    avail_hours = sorted(cube["hour_ist"].unique().tolist())
-    hour_range = st.sidebar.select_slider(
-        "Hour of Day (IST)",
-        options=avail_hours,
-        value=(min(avail_hours), max(avail_hours)),
-        format_func=lambda h: f"{h:02d}:00",
-    )
+    st.sidebar.button("↺ Reset Filters", on_click=reset_global_filters, width="stretch")
 
-    exp_groups = st.sidebar.multiselect(
-        "Experiment Group",
-        options=["free_delivery", "control"],
-        default=["free_delivery", "control"],
-    )
-
+    # Apply filters safely
+    dt_series = cube["order_date_ist"].dt.date
     filtered = cube[
-        cube["city"].isin(cities)
-        & cube["week_num"].between(week_range[0], week_range[1])
-        & cube["period"].isin(period_choice)
-        & cube["hour_ist"].between(hour_range[0], hour_range[1])
+        (dt_series >= start_dt)
+        & (dt_series <= end_dt)
+        & cube["city"].isin(cities)
+        & cube["period"].isin(periods)
+        & cube["hour_ist"].isin(allowed_hours)
         & cube["experiment_group"].isin(exp_groups)
     ].copy()
-
     if post_launch_only:
         filtered = filtered[filtered["is_post_launch"]].copy()
 
+    # Derive week & hour bounds for backward compatibility with Ask the Data SQL builder
+    wk_lo = int(filtered["week_num"].min()) if not filtered.empty else (9 if post_launch_only else 1)
+    wk_hi = int(filtered["week_num"].max()) if not filtered.empty else 16
+    hr_lo = min(allowed_hours) if allowed_hours else 0
+    hr_hi = max(allowed_hours) if allowed_hours else 23
+
     state = {
         "post_launch_only": post_launch_only,
+        "date_range": (start_dt, end_dt),
+        "week_range": (wk_lo, wk_hi),
         "cities": cities,
-        "week_range": week_range,
-        "periods": period_choice,
-        "hour_range": hour_range,
+        "periods": periods,
+        "hour_bands": selected_bands,
+        "allowed_hours": allowed_hours,
+        "hour_range": (hr_lo, hr_hi),
         "exp_groups": exp_groups,
     }
     return filtered, state
 
 
+def format_period_badge(filter_state: dict) -> str:
+    """Create concise reporting-period pill label for page headers."""
+    s_dt, e_dt = filter_state["date_range"]
+    city_txt = "All 4 cities" if len(filter_state["cities"]) == 4 else f"{len(filter_state['cities'])} cities"
+    return f"📅 {s_dt.strftime('%d %b')} – {e_dt.strftime('%d %b %Y')} • {city_txt}"
+
+
 def get_ask_data_connection(data: Dict[str, pd.DataFrame]) -> duckdb.DuckDBPyConnection:
-    """Provide a safe read-only in-memory DuckDB connection backed by aggregate tables
-    (works on Streamlit Cloud without raw PII).
-    """
+    """Isolated read-only in-memory DuckDB connection backed by anonymized cubes."""
     con = duckdb.connect(database=":memory:")
     con.register("agg_orders_cube", data["cube"])
     con.register("agg_store_nights", data["store_nights"])
