@@ -1,0 +1,6 @@
+check,free_delivery,control,test_stat,p_value,balanced
+Assigned users (SRM 50/50),"21,098","20,902",chi2=0.915,0.3389,True
+City distribution,4 cities,4 cities,chi2=2.406,0.4925,True
+Signup tenure (days),253.62,256.57,t=-2.618,0.0088,False
+Pre-launch orders / user,3.4076,3.4141,t=-0.220,0.8257,True
+Pre-launch GMV / user (INR),1961.78,1972.91,t=-0.622,0.5337,True

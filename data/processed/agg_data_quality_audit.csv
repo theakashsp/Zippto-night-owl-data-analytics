@@ -1,0 +1,18 @@
+issue,raw_count,affected_rows,cleaning_action,final_count
+Raw order rows ingested,340249,340249,"Loaded all columns as VARCHAR first, cast explicitly",340249
+Duplicate order rows (by order_id),3702,3702,Removed via ROW_NUMBER() preferring app IST & canonical city (not full-row dedup),336547
+  - Duplicate delivered (non-test),3461,3461,Removed duplicate delivered records,316981
+  - Duplicate refunds (non-test),123,123,Removed duplicate -R refund records,10005
+  - Duplicate cancelled (non-test),101,101,Removed duplicate cancelled records,8661
+  - Duplicate test rows,17,17,Removed duplicate QA test rows,900
+"UTC timestamps (legacy_pos, ...Z)",102224,102224,"Converted UTC -> IST (+05:30) exactly once; 8,769 night orders recovered",0
+Non-canonical city spellings,102359,102359,Mapped 13 raw variants into 4 canonical cities,0
+"Test orders (is_test=True, C_TEST_QA)",917,900,"Excluded QA test orders (gmv=₹1, prefix 'T')",0
+Refund rows (-R negative GMV),10128,10005,Separated and linked to parent DELIVERED order_id; inherited parent IST timestamp,10005
+Orphan refund rows,0,0,Verified every refund links to a valid DELIVERED parent order,0
+"Cancelled orders (non-test, unique)",8661,8661,Retained in base_orders_clean; excluded from delivered-only KPIs,0
+Delivered orders retained (16 weeks),316981,316981,Final clean analysis table (orders_clean),316981
+Missing delivered_minutes (delivered),0,0,Checked SLA completeness on delivered orders,0
+Optional null promo_code,259991,259991,Expected when no promo applied (kept as NULL),259991
+Referential integrity failures (cust/store/rider),0,0,"Verified 100% FK match across customers, stores, riders",0
+Cross-table city mismatches,0,0,"Verified normalized order city matches store, customer, rider city",0

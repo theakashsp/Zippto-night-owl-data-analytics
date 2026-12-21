@@ -1,0 +1,3 @@
+segment,customers,avg_day_orders_post,avg_day_gmv_post,avg_pre_launch_orders,avg_pre_launch_gmv,delta_day_minus_pre
+Night Users (>=1 night order),8968,3.439,1976.54,3.454,1991.08,-0.015
+Non-Night Users (0 night orders),33032,3.437,1978.02,3.399,1960.87,0.038
