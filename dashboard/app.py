@@ -83,7 +83,7 @@ def main() -> None:
             filter_state,
         )
     elif page == "Bonus & Ask the Data":
-        bonus_insights.render(data, summary)
+        bonus_insights.render(data, summary, filter_state)
 
 
 if __name__ == "__main__":
