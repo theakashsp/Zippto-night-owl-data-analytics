@@ -133,31 +133,112 @@ def inject_design_system() -> None:
             display: none !important;
         }}
 
-        /* Premium Dark Sidebar (#0F172A) */
+        /* Premium Dark Sidebar (#0F172A) — high-contrast controls, zero wildcard color leaks */
         [data-testid="stSidebar"] {{
             background-color: {p['sidebar']} !important;
             border-right: 1px solid #1E293B;
         }}
-        [data-testid="stSidebar"] * {{
-            color: #E2E8F0;
-        }}
         [data-testid="stSidebar"] label,
-        [data-testid="stSidebar"] .stMarkdown p {{
-            color: #CBD5E1;
+        [data-testid="stSidebar"] label p,
+        [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+        [data-testid="stSidebar"] .stMarkdown p,
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+            color: #E2E8F0 !important;
         }}
-        [data-testid="stSidebar"] [data-baseweb="select"] > div,
-        [data-testid="stSidebar"] input {{
+        [data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg {{
+            color: #94A3B8 !important;
+            fill: #94A3B8 !important;
+        }}
+
+        /* Toggle text */
+        [data-testid="stSidebar"] [data-testid="stToggle"] p {{
+            color: #F1F5F9 !important;
+            font-size: 0.84rem !important;
+            font-weight: 500 !important;
+        }}
+
+        /* Date Range Input — crisp dark field with bright white text */
+        [data-testid="stSidebar"] [data-testid="stDateInput"] [data-baseweb="input"],
+        [data-testid="stSidebar"] [data-testid="stDateInput"] [data-baseweb="base-input"] {{
             background-color: #1E293B !important;
-            border-color: #334155 !important;
-            color: #F8FAFC !important;
+            border-color: #475569 !important;
+            border-radius: 8px !important;
         }}
+        [data-testid="stSidebar"] [data-testid="stDateInput"] input {{
+            background-color: transparent !important;
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            font-weight: 600 !important;
+            font-size: 0.84rem !important;
+            caret-color: #FFFFFF !important;
+        }}
+        [data-testid="stSidebar"] [data-testid="stDateInput"] svg {{
+            color: #CBD5E1 !important;
+            fill: #CBD5E1 !important;
+        }}
+
+        /* Multiselect Containers — dark slate, transparent inner input, unclipped wrapping */
+        [data-testid="stSidebar"] [data-baseweb="select"] > div {{
+            background-color: #1E293B !important;
+            border: 1px solid #475569 !important;
+            border-radius: 8px !important;
+            min-height: 38px !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }}
+        [data-testid="stSidebar"] [data-baseweb="select"] > div > div {{
+            background-color: transparent !important;
+            color: #FFFFFF !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }}
+        [data-testid="stSidebar"] [data-baseweb="select"] input {{
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+        }}
+        [data-testid="stSidebar"] [data-baseweb="select"] svg {{
+            color: #CBD5E1 !important;
+            fill: #CBD5E1 !important;
+        }}
+
+        /* Selected Filter Chips (Tags) — high-contrast royal blue pill with pure white text */
         [data-testid="stSidebar"] [data-baseweb="tag"] {{
             background-color: {p['primary']} !important;
-            color: #FFFFFF !important;
+            border: 1px solid #3B82F6 !important;
+            border-radius: 6px !important;
+            padding: 2px 7px !important;
+            margin: 2px !important;
+            height: auto !important;
         }}
-        [data-testid="stSidebar"] [data-baseweb="tag"] span {{
+        [data-testid="stSidebar"] [data-baseweb="tag"] span,
+        [data-testid="stSidebar"] [data-baseweb="tag"] * {{
             color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            line-height: 1.3 !important;
         }}
+        [data-testid="stSidebar"] [data-baseweb="tag"] svg {{
+            color: #DBEAFE !important;
+            fill: #DBEAFE !important;
+        }}
+        [data-testid="stSidebar"] [data-baseweb="tag"] svg:hover {{
+            color: #FFFFFF !important;
+            fill: #FFFFFF !important;
+        }}
+
+        /* Keep dropdown popovers & calendars crisp dark text on white */
+        [data-baseweb="popover"] {{
+            color: #111827 !important;
+        }}
+        [data-baseweb="popover"] li {{
+            color: #111827 !important;
+        }}
+
         [data-testid="stSidebar"] hr {{
             border-color: #1E293B !important;
             margin: 0.9rem 0 !important;
@@ -175,35 +256,36 @@ def inject_design_system() -> None:
             border: 1px solid transparent;
             cursor: pointer;
             margin: 0 !important;
+            color: #CBD5E1 !important;
         }}
         [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {{
             background-color: {p['sidebar_hover']};
             color: #FFFFFF !important;
         }}
         [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {{
-            background-color: rgba(37, 99, 235, 0.22);
-            border-color: rgba(59, 130, 246, 0.45);
+            background-color: rgba(37, 99, 235, 0.25);
+            border-color: rgba(59, 130, 246, 0.55);
             color: #FFFFFF !important;
             font-weight: 600 !important;
         }}
         [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child {{
-            display: none;
+            display: none !important;
         }}
 
         /* Sidebar Reset Button */
         [data-testid="stSidebar"] .stButton > button {{
-            background-color: #1E293B;
-            color: #F8FAFC;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            font-weight: 500;
-            font-size: 0.82rem;
-            width: 100%;
+            background-color: #1E293B !important;
+            color: #FFFFFF !important;
+            border: 1px solid #475569 !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            font-size: 0.84rem !important;
+            width: 100% !important;
         }}
         [data-testid="stSidebar"] .stButton > button:hover {{
-            background-color: #334155;
-            border-color: #475569;
-            color: #FFFFFF;
+            background-color: {p['primary']} !important;
+            border-color: {p['primary']} !important;
+            color: #FFFFFF !important;
         }}
 
         /* Sidebar Brand Block */
