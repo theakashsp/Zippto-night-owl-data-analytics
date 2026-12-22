@@ -285,7 +285,16 @@ def _interp_night_day_pnl(df: pd.DataFrame) -> str:
         f"**{r['period']}**: **₹{r['cm_per_order_inr']:,.2f}/order** (total **₹{r['total_cm_inr']:,.2f}** across {int(r['delivered_orders']):,} orders)"
         for _, r in df.iterrows()
     ]
-    return " | ".join(parts) + ". Night margins turn negative mainly due to ₹58/order rider cost, ₹70.23 fixed store cost, and waived fees."
+    night_rows = df[df["period"] == "Night"]
+    if not night_rows.empty:
+        nr = night_rows.iloc[0]
+        driver = (
+            f" Night costs average **₹{nr['avg_rider_cost_inr']:,.2f}** rider + "
+            f"**₹{nr['avg_store_cost_inr']:,.2f}** fixed store + **₹{nr['avg_pkg_cost_inr']:,.2f}** packaging per order."
+        )
+    else:
+        driver = ""
+    return " | ".join(parts) + "." + driver
 
 
 def _interp_best_hour(df: pd.DataFrame) -> str:
@@ -327,10 +336,12 @@ def _interp_aov(df: pd.DataFrame) -> str:
 
 def _interp_repeat_rate(df: pd.DataFrame) -> str:
     r = df.iloc[0]
+    night_cust = int(r["night_customers"])
+    never_pct = 100.0 * (1.0 - night_cust / 42000.0) if night_cust <= 42000 else 0.0
     return (
-        f"Of **{int(r['night_customers']):,}** customers who placed at least one night order since launch, "
+        f"Of **{night_cust:,}** customers who placed at least one night order since launch, "
         f"**{int(r['repeat_customers']):,}** (**{r['night_repeat_rate_pct']:.2f}%**) placed 2 or more night orders. "
-        "Note: repeat adoption is strong among buyers, though ~78.6% of all 42,000 users never placed a night order."
+        f"Note: repeat adoption is strong among buyers, though ~{never_pct:.1f}% of the 42,000-user base never placed a night order."
     )
 
 
@@ -391,9 +402,11 @@ def _interp_experiment_freq(df: pd.DataFrame) -> str:
         t = df[df["experiment_group"] == "free_delivery"].iloc[0]
         c = df[df["experiment_group"] == "control"].iloc[0]
         lift = 100.0 * (t["night_orders_per_user"] - c["night_orders_per_user"]) / c["night_orders_per_user"]
+        conv_diff = t["conversion_pct"] - c["conversion_pct"]
         return (
             f"`free_delivery` placed **{t['night_orders_per_user']:.4f}** night orders/assigned user vs **{c['night_orders_per_user']:.4f}** "
-            f"in `control` (**{lift:+.2f}% lift**), though weekly lift decayed from **+36.57% (Wk 9)** to **−0.03% (Wk 16)**."
+            f"in `control` (**{lift:+.2f}% lift**; conversion **{t['conversion_pct']:.2f}%** vs **{c['conversion_pct']:.2f}%**, Δ = {conv_diff:+.2f} pp). "
+            "Check the weekly novelty trend query to see whether this lift persists across Weeks 9–16."
         )
     return "Select both experiment groups to compare frequency lift."
 

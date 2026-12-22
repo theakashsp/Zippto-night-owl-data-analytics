@@ -205,12 +205,20 @@ def render(
             st.plotly_chart(style_plotly(fig_lift, "Weekly Frequency Lift (%) — Novelty Decay", "Lift (%)", "Week Number", height=290), width="stretch")
 
         tr = summary.get("experiment", {}).get("novelty_trend", {})
+        freq_m = exp_metrics[exp_metrics["metric"].str.contains("Orders / Assigned")].iloc[0]
+        conv_m = exp_metrics[exp_metrics["metric"].str.contains("Conversion Rate")].iloc[0]
+        cm_m = exp_metrics[exp_metrics["metric"].str.contains("CM / Order")].iloc[0]
+        first_wk = piv.iloc[0]
+        last_wk = piv.iloc[-1]
+        conv_sig_txt = "statistically significant" if float(conv_m["p_value"]) < 0.05 else "not statistically significant"
         callout(
-            "<strong>Experiment Interpretation:</strong> Pooled night-order frequency lift (+14.85%) is <strong>statistically significant</strong> "
-            "but driven by an initial launch spike that decayed linearly to <strong>−0.03% in Week 16</strong> "
-            f"(slope = <strong>{tr.get('slope_pct_pts_per_week', 0):+.2f} pp/week</strong>, R² = {tr.get('r_squared', 0):.3f}, <em>p</em> = {tr.get('p_value', 1):.4f}). "
-            "Meanwhile, overall conversion lift (+0.35 pp, <em>p</em> = 0.377) is <strong>not statistically significant</strong>, "
-            "and waiving the ₹25 fee worsened CM/order by <strong>−₹24.57/order</strong>.",
+            f"<strong>Experiment Interpretation (Full Cohort + Filtered Trend):</strong> "
+            f"Full-cohort pooled frequency lift (<strong>{float(freq_m['rel_lift_pct']):+.2f}%</strong>) is <strong>statistically significant</strong>, "
+            f"while the displayed weekly lift moved from <strong>{float(first_wk['freq_lift_pct']):+.2f}% (Wk {int(first_wk['week_num'])})</strong> "
+            f"to <strong>{float(last_wk['freq_lift_pct']):+.2f}% (Wk {int(last_wk['week_num'])})</strong> "
+            f"(full-cohort linear slope = <strong>{tr.get('slope_pct_pts_per_week', 0):+.2f} pp/week</strong>, R² = {tr.get('r_squared', 0):.3f}, <em>p</em> = {tr.get('p_value', 1):.4f}). "
+            f"Overall conversion lift ({float(conv_m['abs_diff']):+.2f} pp, <em>p</em> = {float(conv_m['p_value']):.3f}) is <strong>{conv_sig_txt}</strong>, "
+            f"and waiving the ₹25 fee changed night CM/order by <strong>{fmt_inr_exact(float(cm_m['abs_diff']))}/order</strong>.",
             tone="warn",
         )
 

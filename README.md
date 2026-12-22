@@ -77,8 +77,8 @@ Extracted locally to `data/raw/` (raw customer-level files are git-ignored; comp
 |---|---|---|
 | Data Processing | Python 3.11, Pandas, NumPy, PyArrow | Fast typed dataframes, Parquet compression, clean orchestration |
 | SQL Analytics | DuckDB | Zero-server analytical engine supporting CTEs, window functions, `generate_series`, and exact SQL–Python reconciliation |
-| Statistics & ML | SciPy, Statsmodels, Scikit-learn | z-tests, Welch t-tests, chi-square SRM checks, customer-cluster bootstrap CIs, OLS trend + seasonality forecasting |
-| Dashboard | Streamlit, Plotly | Interactive filters, corporate theme, and zero-login deployment on Streamlit Community Cloud |
+| Statistics & Forecasting | SciPy, NumPy | SRM chi-square checks, two-proportion z-test, Welch t-test, customer-cluster bootstrap CIs, OLS trend + day-of-week forecast |
+| Dashboard & Reports | Streamlit, Plotly, ReportLab | Interactive 7-view BI app, heatmaps, filters, CSV & Executive Summary PDF exports, zero-login Streamlit Cloud hosting |
 | Quality & Testing | Pytest, Python logging, python-dotenv | Automated unit, cleaning, and SQL-reconciliation checks with zero hardcoded paths |
 
 ---
