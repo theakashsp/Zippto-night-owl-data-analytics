@@ -177,21 +177,25 @@ def inject_design_system() -> None:
             fill: #CBD5E1 !important;
         }}
 
-        /* Multiselect Containers — dark slate, transparent inner input, unclipped wrapping */
-        [data-testid="stSidebar"] [data-baseweb="select"] > div {{
+        /* Multiselect Containers — dark slate, transparent inner input, fully unclipped wrapping */
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"],
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div {{
             background-color: #1E293B !important;
-            border: 1px solid #475569 !important;
+            border-color: #475569 !important;
             border-radius: 8px !important;
-            min-height: 38px !important;
+            min-height: 36px !important;
             height: auto !important;
             max-height: none !important;
             overflow: visible !important;
         }}
-        [data-testid="stSidebar"] [data-baseweb="select"] > div > div {{
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div > div {{
             background-color: transparent !important;
             color: #FFFFFF !important;
             max-height: none !important;
+            height: auto !important;
             overflow: visible !important;
+            flex-wrap: wrap !important;
         }}
         [data-testid="stSidebar"] [data-baseweb="select"] input {{
             background-color: transparent !important;
@@ -205,12 +209,12 @@ def inject_design_system() -> None:
             fill: #CBD5E1 !important;
         }}
 
-        /* Selected Filter Chips (Tags) — high-contrast royal blue pill with pure white text */
+        /* Selected Filter Chips (Tags) — compact high-contrast royal blue pills */
         [data-testid="stSidebar"] [data-baseweb="tag"] {{
             background-color: {p['primary']} !important;
             border: 1px solid #3B82F6 !important;
             border-radius: 6px !important;
-            padding: 2px 7px !important;
+            padding: 1px 6px !important;
             margin: 2px !important;
             height: auto !important;
         }}

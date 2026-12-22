@@ -146,6 +146,7 @@ def _init_filter_defaults(cube: pd.DataFrame) -> None:
     defaults = {
         "flt_post_launch": True,
         "flt_date_range": (launch_dt, max_dt),
+        "flt_date_input": (launch_dt, max_dt),
         "flt_cities": list(CANONICAL_CITIES),
         "flt_periods": ["Night", "Day"],
         "flt_bands": list(HOUR_BANDS.keys()),
@@ -153,6 +154,7 @@ def _init_filter_defaults(cube: pd.DataFrame) -> None:
         "_min_dt": min_dt,
         "_max_dt": max_dt,
         "_launch_dt": launch_dt,
+        "_filters_just_reset": False,
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -160,7 +162,7 @@ def _init_filter_defaults(cube: pd.DataFrame) -> None:
 
 
 def reset_global_filters() -> None:
-    """Reset all global sidebar filters to clean post-launch defaults."""
+    """Reset ALL global sidebar & local view filters to clean post-launch defaults."""
     default_dates = (st.session_state["_launch_dt"], st.session_state["_max_dt"])
     st.session_state["flt_post_launch"] = True
     st.session_state["flt_date_range"] = default_dates
@@ -169,6 +171,11 @@ def reset_global_filters() -> None:
     st.session_state["flt_periods"] = ["Night", "Day"]
     st.session_state["flt_bands"] = list(HOUR_BANDS.keys())
     st.session_state["flt_exp_groups"] = ["free_delivery", "control"]
+    # Also reset local quick hour-band selector on Night vs Day Analysis if present
+    if "nd_band_focus" in st.session_state:
+        st.session_state["nd_band_focus"] = "All Filtered Hours"
+    # Bump widget generation counter so Streamlit Cloud cleanly remounts inputs
+    st.session_state["_filters_just_reset"] = True
 
 
 def render_global_filters(
@@ -178,13 +185,16 @@ def render_global_filters(
     show_exp_group: bool = True,
     show_cities: bool = True,
 ) -> Tuple[pd.DataFrame, dict]:
-    """Render context-aware sidebar filters with Reset Filters button."""
+    """Render context-aware sidebar filters with a reliable Reset Filters button."""
     _init_filter_defaults(cube)
     min_dt = st.session_state["_min_dt"]
     max_dt = st.session_state["_max_dt"]
     launch_dt = st.session_state["_launch_dt"]
 
     st.sidebar.markdown('<div class="sb-section-label">Global Filters</div>', unsafe_allow_html=True)
+
+    if st.session_state.pop("_filters_just_reset", False):
+        st.sidebar.success("Filters reset to defaults.", icon="✅")
 
     post_launch_only = st.sidebar.toggle(
         "Since Launch (Sep 28+)",
@@ -193,13 +203,22 @@ def render_global_filters(
     )
 
     eff_min = launch_dt if post_launch_only else min_dt
-    cur_start, cur_end = st.session_state["flt_date_range"]
-    if cur_start < eff_min:
-        st.session_state["flt_date_range"] = (eff_min, max(cur_end, eff_min))
+    # Clamp stored date range safely before rendering date_input (never pass value= with key=)
+    raw_cur = st.session_state.get("flt_date_input", (eff_min, max_dt))
+    if isinstance(raw_cur, (list, tuple)) and len(raw_cur) == 2:
+        c_start, c_end = raw_cur
+    elif isinstance(raw_cur, (list, tuple)) and len(raw_cur) == 1:
+        c_start = c_end = raw_cur[0]
+    else:
+        c_start = c_end = raw_cur
+    clamped_start = max(min(c_start, max_dt), eff_min)
+    clamped_end = max(min(c_end, max_dt), clamped_start)
+    if (c_start, c_end) != (clamped_start, clamped_end):
+        st.session_state["flt_date_input"] = (clamped_start, clamped_end)
+        st.session_state["flt_date_range"] = (clamped_start, clamped_end)
 
     picked_dates = st.sidebar.date_input(
         "Date Range (IST)",
-        value=st.session_state["flt_date_range"],
         min_value=eff_min,
         max_value=max_dt,
         key="flt_date_input",
@@ -207,6 +226,8 @@ def render_global_filters(
     if isinstance(picked_dates, (list, tuple)) and len(picked_dates) == 2:
         start_dt, end_dt = picked_dates
         st.session_state["flt_date_range"] = (start_dt, end_dt)
+    elif isinstance(picked_dates, (list, tuple)) and len(picked_dates) == 1:
+        start_dt = end_dt = picked_dates[0]
     else:
         start_dt, end_dt = st.session_state["flt_date_range"]
 
@@ -235,7 +256,7 @@ def render_global_filters(
         else ["free_delivery", "control"]
     )
 
-    st.sidebar.button("↺ Reset Filters", on_click=reset_global_filters, width="stretch")
+    st.sidebar.button("↺ Reset Filters", on_click=reset_global_filters, width="stretch", key="btn_reset_filters")
 
     # Apply filters safely
     dt_series = cube["order_date_ist"].dt.date
