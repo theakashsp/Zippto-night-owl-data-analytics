@@ -6,10 +6,12 @@
 ![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Charts-3F4F75?logo=plotly&logoColor=white)
 ![Pytest](https://img.shields.io/badge/Pytest-18%20Passed-16A34A?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/github/license/theakashsp/Zippto-night-owl-data-analytics)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://zippto-night-owl-data-analytics-ckewphgwtgazjednyaig8p.streamlit.app/)
 
 > **India AI Open — Round 2 | Data Analyst (Gen AI) Submission**  
 > A production-grade analytics engineering, unit economics, and A/B experimentation project evaluating whether Zippto's midnight-to-4 AM grocery delivery service should be continued, modified, or discontinued.
 
+**Live Dashboard:** [zippto-night-owl-data-analytics-ckewphgwtgazjednyaig8p.streamlit.app](https://zippto-night-owl-data-analytics-ckewphgwtgazjednyaig8p.streamlit.app/)  
 **Repository:** [github.com/theakashsp/Zippto-night-owl-data-analytics](https://github.com/theakashsp/Zippto-night-owl-data-analytics)
 
 ---
@@ -281,12 +283,14 @@ streamlit run dashboard/app.py
 
 ---
 
-## 12. Deploying to Streamlit Community Cloud
+## 12. Live Deployment (Streamlit Community Cloud)
 
-1. The repository [theakashsp/Zippto-night-owl-data-analytics](https://github.com/theakashsp/Zippto-night-owl-data-analytics) includes the compact anonymized aggregate artifacts under `data/processed/agg_*` and `summary_metrics.json` (**never** raw `data/raw/*.csv` or `*.zip`).
-2. Sign in at [share.streamlit.io](https://share.streamlit.io) and click **New app**.
-3. Select repository `theakashsp/Zippto-night-owl-data-analytics`, branch **`main`**, and main file path: **`dashboard/app.py`**.
-4. Click **Deploy** — the dashboard opens publicly without login or access to the raw ZIP file.
+- **Live Public URL:** [zippto-night-owl-data-analytics-ckewphgwtgazjednyaig8p.streamlit.app](https://zippto-night-owl-data-analytics-ckewphgwtgazjednyaig8p.streamlit.app/) (public, no login required; verified `HTTP 200` session handshake).
+- **Deployment settings used on [share.streamlit.io](https://share.streamlit.io):**
+  - Repository: `theakashsp/Zippto-night-owl-data-analytics`
+  - Branch: `main`
+  - Main file path: `dashboard/app.py`
+  - Compact anonymized aggregate artifacts under `data/processed/agg_*` and `summary_metrics.json` (**never** raw `data/raw/*.csv` or `*.zip`).
 
 ---
 
